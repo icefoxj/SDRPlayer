@@ -34,7 +34,7 @@ jobs:
       - name: Toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq g++-aarch64-linux-gnu gcc-aarch64-linux-gnu make curl bzip2 dpkg-dev qemu-user-static
+          sudo apt-get install -y -qq g++-aarch64-linux-gnu gcc-aarch64-linux-gnu make curl bzip2 dpkg-dev qemu-user
       - uses: actions/cache@v6
         with:
           path: cardputerzero/build/deps
@@ -42,7 +42,9 @@ jobs:
       - name: Build sp01 and the .deb
         run: bash cardputerzero/build.sh
       - name: The arm64 binary runs its self test (qemu)
-        run: qemu-aarch64-static cardputerzero/build/sp01 --selftest
+        run: |
+          q="$(command -v qemu-aarch64-static || command -v qemu-aarch64)"
+          "$q" cardputerzero/build/sp01 --selftest
       - name: Host build runs its self test
         run: |
           CXX=g++ bash cardputerzero/build.sh
