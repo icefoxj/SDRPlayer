@@ -136,7 +136,7 @@ void formatFrequency(int64_t hz, char* out, int n){
     const long mhz = static_cast<long>(hz / 1000000);   // < 2^31: fits a 32-bit long too
     const int khz = static_cast<int>((hz / 1000) % 1000);
     const int h = static_cast<int>(hz % 1000);
-    snprintf(out, n, "%ld.%03d.%03d", mhz, khz, h);
+    snprintf(out, n, "%ld.%03d %03d", mhz, khz, h);
 }
 
 void formatMHz(int64_t hz, char* out, int n){

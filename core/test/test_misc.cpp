@@ -13,14 +13,14 @@ using namespace sp;
 TEST(frequency_format){
     char s[32];
     formatFrequency(101900000, s, sizeof(s));
-    CHECK(strcmp(s, "101.900.000") == 0);
+    CHECK(strcmp(s, "101.900 000") == 0);
     formatFrequency(7055000, s, sizeof(s));
-    CHECK(strcmp(s, "7.055.000") == 0);
+    CHECK(strcmp(s, "7.055 000") == 0);
     formatFrequency(1090000000, s, sizeof(s));
-    CHECK(strcmp(s, "1090.000.000") == 0);
+    CHECK(strcmp(s, "1090.000 000") == 0);
     formatMHz(145500000, s, sizeof(s));
     CHECK(strcmp(s, "145.500") == 0);
-    CHECK(stepDigitFromRight(100000) == 6);   // 101.9|00.000: the 9 is the 7th character from the right
+    CHECK(stepDigitFromRight(100000) == 6);   // "101.900 000": the 9 is the 7th character from the right
     CHECK(stepDigitFromRight(1) == 0);
     CHECK(stepDigitFromRight(1000) == 4);
 }

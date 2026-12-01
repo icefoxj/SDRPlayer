@@ -37,7 +37,7 @@ Everything is drawn in the house mech livery.
 **The radio screen**, top to bottom:
 
 - **Title band:** the unit code, the screen's name, then the battery, the clock, `REC`, a red-orange `BIAS` while the bias tee is on, and `MUTE`.
-- **Frequency:** MHz.kHz.Hz. The yellow underline marks the digit the tuning step changes.
+- **Frequency:** in MHz with one decimal point; the last three digits (the Hz) come after a gap, in grey: `100.100 000 MHZ` is 100.1 MHz. The yellow underline marks the digit the tuning step changes.
 - **Right of the frequency:**
   - the **mode** chip;
   - **ST** (stereo pilot locked) and **RDS** (RDS in sync) for FM, or **OPEN** / **SQL** for the squelch in the other modes;

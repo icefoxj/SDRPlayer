@@ -238,7 +238,7 @@ int probe(int seconds, int64_t freq, sp::Mode mode, const sp::Settings& s){
             const sp::RxStatus& r = eng.rx();
             char f[24];
             sp::formatFrequency(freq, f, sizeof(f));
-            printf("%3ds %s %s power %.1f dBFS snr %.1f dB floor %.1f dB/bin stereo %d pilot %.3f rds %s '%s' '%s' "
+            printf("%3ds %s MHz %s power %.1f dBFS snr %.1f dB floor %.1f dB/bin stereo %d pilot %.3f rds %s '%s' '%s' "
                    "drops %llu\n",
                    printed, f, sp::modeName(mode), r.powerDb, r.snrDb, eng.spectrum().floorDb, r.stereo ? 1 : 0, r.pilot,
                    r.rds.synced ? "sync" : "-", r.rds.ps, r.rds.rt, static_cast<unsigned long long>(sdr.ring().dropped()));

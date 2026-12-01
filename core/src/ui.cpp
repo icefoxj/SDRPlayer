@@ -396,6 +396,33 @@ void scope(Canvas& cv, const AppState& st, const Waterfall& wf, int y0, int y1, 
 
 // ---------------------------------------------------------------- radio
 
+// The big frequency: MHz with one decimal point, then the Hz group after a
+// narrow gap and in its own colour ("100.100 000" MHZ = 100.1 MHz, SI digit
+// grouping). Right edge at `right`; stepPos (stepDigitFromRight, < 0 for
+// none) underlines the digit the tuning step changes.
+void bigFrequency(Canvas& cv, int64_t hz, float right, float base, Color main, Color sub, int stepPos){
+    char f[24];
+    formatFrequency(hz, f, sizeof(f));
+    char* space = strchr(f, ' ');
+    const char* tail = space ? space + 1 : "";
+    if (space) *space = 0;
+    const float gap = 0.35f * kFreq.cap;   // narrower than the font's space
+    const float rightMain = right - tw(tail, kFreq) - gap;
+    text(cv, tail, right, base, kFreq, sub, Align::Right);
+    text(cv, f, rightMain, base, kFreq, main, Align::Right);
+    if (stepPos < 0) return;
+    // Positions from the right: 0-2 the Hz group, 3 the gap, 4-6 kHz, 7 the point, 8- MHz
+    const char* s = stepPos < 3 ? tail : f;
+    const float r = stepPos < 3 ? right : rightMain;
+    const int len = static_cast<int>(strlen(s));
+    const int idx = len - 1 - (stepPos < 3 ? stepPos : stepPos - 4);
+    if (idx < 0 || idx >= len) return;
+    const char d[2] = {s[idx], 0};
+    cv.begin(pal::yellow);
+    cv.rect(r - tw(s + idx, kFreq), base + 2.5f, tw(d, kFreq), 2.0f);
+    cv.end();
+}
+
 void noDongle(Canvas& cv, const AppState& st, bool blink){
     fill(cv, 0, kSpecTop, W, kWfTop + kWaterfallRows, pal::bezel);
     panel(cv, 8.0f, kSpecTop + 2.0f, W - 8.0f, kWfTop + kWaterfallRows - 2.0f, 8.0f, pal::warn, pal::warn);
@@ -421,20 +448,9 @@ void radioBody(Canvas& cv, const AppState& st, const Waterfall& wf, bool blink){
         }
         text(cv, "MHZ", right + 4.0f, kFreqBase, kSmall, pal::yellow);
     } else {
-        formatFrequency(st.s.freq, f, sizeof(f));
-        text(cv, f, right, kFreqBase, kFreq, pal::text, Align::Right);
+        bigFrequency(cv, st.s.freq, right, kFreqBase, pal::text, pal::grey,
+                     stepDigitFromRight(st.s.step[static_cast<int>(st.s.mode)]));
         text(cv, "MHZ", right + 4.0f, kFreqBase, kSmall, pal::mid);
-        // Underline the digit the step changes
-        const int pos = stepDigitFromRight(st.s.step[static_cast<int>(st.s.mode)]);
-        const int len = static_cast<int>(strlen(f));
-        const int idx = len - 1 - pos;
-        if (idx >= 0){
-            const char d[2] = {f[idx], 0};
-            const float xl = right - tw(f + idx, kFreq);
-            cv.begin(pal::yellow);
-            cv.rect(xl, kFreqBase + 2.5f, tw(d, kFreq), 2.0f);
-            cv.end();
-        }
     }
 
     // Mode chip, stereo and RDS tags, signal meter
@@ -662,9 +678,7 @@ void scanBody(Canvas& cv, const AppState& st, bool blink){
         cv.end();
     }
     text(cv, word, 33.0f, 41.0f, kMid, hold ? pal::bezel : (blink || sc.paused ? pal::grey : pal::mid), Align::Center);
-    char f[24];
-    formatFrequency(st.s.freq, f, sizeof(f));
-    text(cv, f, 268.0f, kFreqBase, kFreq, hold ? pal::text : pal::mid, Align::Right);
+    bigFrequency(cv, st.s.freq, 268.0f, kFreqBase, hold ? pal::text : pal::mid, hold ? pal::grey : pal::dim, -1);
     text(cv, modeName(sc.mode), 314.0f, kFreqBase, kMid, pal::yellow, Align::Right);
     if (hold){
         char s[24];

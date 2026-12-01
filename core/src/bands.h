@@ -48,8 +48,8 @@ int64_t stepFrequency(int64_t hz, int step, int dir);
 // "100K", "12.5K", "8.33K", "1M", "50"
 void formatStep(int step, char* out, int n);
 
-// "101.900.000" (MHz.kHz.Hz, dots between groups); returns the number of
-// characters before the last group, for the step underline
+// "101.900 000": MHz with one decimal point and the Hz group after a space
+// (SI digit grouping), so it reads 101.9 MHz in any locale
 void formatFrequency(int64_t hz, char* out, int n);
 // Short form for lists: "101.900", "7.055", "1090.000" (MHz, 3 decimals)
 void formatMHz(int64_t hz, char* out, int n);
