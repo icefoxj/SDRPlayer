@@ -1,0 +1,12 @@
+#!/bin/sh
+# SP-01 SDR Player: apply the udev rule and free a dongle that the DVB
+# driver already holds, without a reboot
+set -e
+if [ "$1" = "configure" ]; then
+    udevadm control --reload-rules 2>/dev/null || true
+    udevadm trigger --subsystem-match=usb --attr-match=idVendor=0bda 2>/dev/null || true
+    for m in dvb_usb_rtl28xxu rtl2832_sdr rtl2832 rtl2830; do
+        rmmod "$m" 2>/dev/null || true
+    done
+fi
+exit 0

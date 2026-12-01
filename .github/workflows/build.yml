@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  # The portable core: unit and closed-loop tests, and the screen renderer
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests
+        run: |
+          g++ -std=c++14 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation \
+            -Icore/src core/src/*.cpp core/test/*.cpp -o tests
+          ./tests
+      - name: Screens render
+        run: |
+          g++ -std=c++14 -O2 -Icore/src tools/preview.cpp core/src/*.cpp -o preview
+          mkdir -p /tmp/screens && ./preview /tmp/screens
+
+  # The M5Stack CardputerZero app: Debian arm64, cross-compiled statically with
+  # libusb and librtlsdr (RTL-SDR Blog fork), packaged as a .deb
+  cardputerzero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq g++-aarch64-linux-gnu gcc-aarch64-linux-gnu make curl bzip2 dpkg-dev qemu-user-static
+      - uses: actions/cache@v6
+        with:
+          path: cardputerzero/build/deps
+          key: deps-${{ hashFiles('cardputerzero/build.sh') }}
+      - name: Build sp01 and the .deb
+        run: bash cardputerzero/build.sh
+      - name: The arm64 binary runs its self test (qemu)
+        run: qemu-aarch64-static cardputerzero/build/sp01 --selftest
+      - name: Host build runs its self test
+        run: |
+          CXX=g++ bash cardputerzero/build.sh
+          ./cardputerzero/build/host/sp01 --version
+          ./cardputerzero/build/host/sp01 --selftest
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SDRPlayer-cardputerzero
+          path: cardputerzero/build/*.deb

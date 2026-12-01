@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=SDR Player
+Exec=/usr/share/APPLaunch/bin/sp01
+Terminal=false
+Icon=share/images/sp01_100.png
+Type=Application

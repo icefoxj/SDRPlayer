@@ -1,0 +1,14 @@
+Package: sp01-sdr-player
+Version: @VERSION@
+Architecture: arm64
+Maintainer: icefoxj <icefoxj@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Homepage: https://github.com/icefoxj/SDRPlayer
+Description: SP-01 SDR Player for the CardputerZero and an RTL-SDR Blog V4
+ A software-defined radio in the CardputerZero's launcher: broadcast FM in
+ stereo with RDS, NFM, AM, USB, LSB and CW from 500 kHz to 1766 MHz, a band
+ scope and a waterfall, a band plan, memories, a scanner, ADS-B aircraft on
+ 1090 MHz, an rtl_tcp server for SDR++ / SDR# / GQRX over Wi-Fi, and WAV
+ recording, on a mech-style screen. The RTL-SDR Blog driver (librtlsdr fork)
+ and libusb are built in. ESC returns to the menu.

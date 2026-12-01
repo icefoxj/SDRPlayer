@@ -1,0 +1,59 @@
+name: Release
+
+# A version tag (vX.Y.Z) reruns the build workflow (tests + the .deb), then
+# publishes a GitHub release with the .deb. The notes are the tag's section
+# of CHANGELOG.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: SDRPlayer-cardputerzero
+          path: dist
+      - name: Release notes from CHANGELOG.md
+        id: notes
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          awk -v v="$ver" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            /^\[[^]]*\]: / { exit }
+            found
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no section for $ver" >&2
+            exit 1
+          fi
+          cat >> notes.md <<'NOTES'
+
+          ### Download
+
+          | File | Contents |
+          |---|---|
+          | `sp01-sdr-player_<ver>_arm64.deb` | the M5Stack CardputerZero app (Debian arm64): adds **SDR Player** to its launcher menu |
+
+          Install: copy the `.deb` to the CardputerZero and run `sudo dpkg -i sp01-sdr-player_<ver>_arm64.deb`. Put the
+          USB switch on HOST and plug the RTL-SDR Blog V4 into the USB-A port.
+
+          The binary links librtlsdr (GPL-2.0+) and libusb (LGPL-2.1+) statically: as a whole it is GPL-2.0-or-later.
+          NOTES
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: SDRPlayer ${{ steps.notes.outputs.ver }}
+          body_path: notes.md
+          files: dist/*.deb
+          fail_on_unmatched_files: true

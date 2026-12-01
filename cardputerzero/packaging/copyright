@@ -1,0 +1,33 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: SP-01 SDR Player
+Source: https://github.com/icefoxj/SDRPlayer
+
+Files: *
+Copyright: 2026 Marcelo Jarretta
+License: MIT
+
+Files: usr/share/APPLaunch/bin/sp01 (statically linked parts)
+Copyright: the librtlsdr authors (Osmocom rtl-sdr and the RTL-SDR Blog fork)
+ the libusb authors
+License: GPL-2.0+ and LGPL-2.1+
+ The sp01 binary links librtlsdr (RTL-SDR Blog fork, GPL-2.0-or-later) and
+ libusb-1.0 (LGPL-2.1-or-later) statically, so the binary as a whole is
+ distributed under the GPL-2.0-or-later. SP-01's own source code is MIT
+ licensed; the exact library sources used are named in cardputerzero/build.sh
+ (https://github.com/rtlsdrblog/rtl-sdr-blog, https://github.com/libusb/libusb).
+ On Debian systems the GPL and LGPL are in /usr/share/common-licenses.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

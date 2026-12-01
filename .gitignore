@@ -1,0 +1,23 @@
+# Build outputs
+build/
+cardputerzero/build/
+*.deb
+*.o
+*.a
+*.ppm
+*.exe
+*.log
+out/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
