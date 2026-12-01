@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x until it has run
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
+The first release. It was seen working on an M5Stack CardputerZero with an RTL-SDR Blog V4:
+- the dongle is detected;
+- the app starts from the launcher's menu;
+- it receives and plays the radio.
+
+DSP load measured on the device: 45 % of one core for FM stereo + RDS at 1.2 MS/s.
+
 ### Added
 
 - The SP-01 SDR Player app for the M5Stack CardputerZero with an RTL-SDR Blog V4, in the launcher menu as
@@ -33,4 +42,5 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x until it has run
   (DSP chain and its CPU load).
 - 40 host tests, closed loop on synthetic signals. Screen previews rendered by the app's own code.
 
-[Unreleased]: https://github.com/icefoxj/SDRPlayer/commits/main
+[Unreleased]: https://github.com/icefoxj/SDRPlayer/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/icefoxj/SDRPlayer/releases/tag/v0.1.0

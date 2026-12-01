@@ -47,17 +47,29 @@ SDRPlayer, publico."
 
 This is an app, not a kit: no CAD, website page or cost workbook (HM-01 has none either). Ask before adding them.
 
-## Current phase: v0.1.0, built and tested on the PC, not yet on the device
+## Current phase: v0.1.0 released, running on the user's CardputerZero
 
 - 40 host tests pass (`core/test`), most closed loop on synthetic signals.
 - The arm64 `.deb` builds in WSL, and the arm64 binary passes `--selftest` under qemu-user.
 - Screens are rendered by `tools/previews.py` and checked by eye.
-- **Never run on the CardputerZero yet.** The list of things to check is in `docs/design.md` › "Check on hardware".
+- **Installed on the user's CardputerZero (2026-12-01)** with `dpkg -i` over SSH:
+  - `--info` found the framebuffer (320 × 170, RGB565, stride 640), the keyboard and the ES8389 card for `aplay`.
+  - `--selftest` passed there: stereo, RDS and ADS-B decode.
+- **With the RTL-SDR Blog V4 plugged in (2026-12-01):**
+  - The dongle enumerated through the hub ("RTLSDRBlog Blog V4", high speed) with no power errors in `dmesg`.
+  - The DVB driver stayed unloaded, and the udev rule gave the device node mode 0666.
+  - The user opened **SDR Player** from the launcher's menu. The app streamed, `aplay` played on the ES8389, and the screen grabbed from `/dev/fb0` showed the live scope.
+  - Then the user tuned the radio and confirmed: **"Tudo funcionando"** ("everything works").
+  - What is still open is listed in `docs/design.md` › "Check on hardware".
+- **CPU measured on the device:**
+  - `sp01 --selftest` (Cortex-A53 at 1 GHz, `ondemand` governor at its maximum): 44.6 % of one core for WFM stereo + RDS + spectrum at 1.2 MS/s, 21 – 23 % for the other modes. That is about 11 times the development PC's figure (Ryzen 9 5950X: 4.0 % and ~2 %).
+  - The running app (WFM, 1.2 MS/s, all threads, `ps`): 57 % of one core. The CPU as a whole was 82 % idle, at 53.7 °C, not throttled.
+- **v0.1.0 released (2026-12-01):** tag `v0.1.0`; `release.yml` attaches the `.deb`.
+- Another RTL-SDR app is installed on the user's device: `rtl-sdr-receiver` 0.1.5 ("RTL SDR" in the menu, with Debian's `librtlsdr0` and its own `99-rtl-sdr-receiver.rules`). Only one program can open the dongle at a time.
 - The CardputerZero (from HM-01's notes, 2026-11-23):
   - It reaches the network over Wi-Fi only; installing is `dpkg -i` over SSH.
   - The SSH password is used for the session only (`sshpass` in WSL) and stored nowhere.
   - Another Raspberry Pi on the LAN answers SSH with the same login and is not the CardputerZero: check for `/usr/share/APPLaunch` and a 320 × 170 `/dev/fb0` before installing.
-- **DSP load measured on the PC** (Ryzen 9 5950X, `sp01 --selftest`): 4.0 % of one core for WFM stereo + RDS at 1.2 MS/s, ~2 % for the other modes. The A53 at 1 GHz will be several times slower: measure there before tuning further.
 
 ## Commands
 

@@ -15,7 +15,7 @@ Everything is drawn in the house mech livery.
 
 ![SP-01 on a CardputerZero with an RTL-SDR Blog V4 (drawn mock-up; the screen is the app's real frame)](docs/img/hero.png)
 
-> **Status: v0.1.0, built and tested on the PC. It has not run on the CardputerZero yet.**
+> **Status: v0.1.0, running on a CardputerZero with an RTL-SDR Blog V4.**
 > - 40 host tests pass. Most are closed loop: synthetic stations go through the real receiver.
 >   - FM stereo separation is above 25 dB.
 >   - RDS name and text are decoded.
@@ -23,8 +23,8 @@ Everything is drawn in the house mech livery.
 >   - The squelch sits at 0 dB SNR on noise.
 >   - The ADS-B decoder matches the reference messages of *The 1090 MHz Riddle*.
 >   - The scanner stops on a synthetic airband station.
-> - The arm64 binary passes `sp01 --selftest` under qemu.
-> - DSP load on the development PC: 4 % of one core for FM stereo + RDS at 1.2 MS/s. The CardputerZero's 1 GHz Cortex-A53 is slower: `sp01 --selftest` prints its figure.
+> - On a CardputerZero, the `.deb` installs and the app starts from the launcher's menu. With the dongle plugged in, the app receives and plays the radio. The arm64 binary also passes `sp01 --selftest` there and under qemu.
+> - DSP load measured on the CardputerZero: 45 % of one core for FM stereo + RDS at 1.2 MS/s, 21 – 23 % for the other modes (4 % and 2 % on the development PC). The running app takes 57 % of one core of the four.
 > - Every screen image here is drawn by the app's own code from a synthetic band.
 > - What still needs the device is listed in [docs/design.md › Check on hardware](docs/design.md#check-on-hardware).
 
@@ -102,8 +102,8 @@ Holding ESC makes the launcher end any app: SP-01 then closes the dongle (bias t
 ## Install
 
 1. Get `sp01-sdr-player_<ver>_arm64.deb`:
-   - from the CI run's artifacts (Actions › Build › *SDRPlayer-cardputerzero*);
-   - or from a release, once one is tagged;
+   - from the [releases](https://github.com/icefoxj/SDRPlayer/releases) page;
+   - or from a CI run's artifacts (Actions › Build › *SDRPlayer-cardputerzero*);
    - or build it yourself (see [Build](#build)).
 2. Copy it to the CardputerZero and install it:
 

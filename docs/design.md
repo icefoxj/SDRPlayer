@@ -173,10 +173,17 @@ differ). Recording writes the same 48 kHz stereo into a WAV (`~/sp01/recordings/
 
 ## 10. CPU budget
 
-*Measured* on the development PC (Ryzen 9 5950X, `sp01 --selftest`, host build): 4.0 % of one core for WFM stereo +
-RDS + spectrum at 1.2 MS/s, 2.0 – 2.1 % for the other modes. The Cortex-A53 at 1 GHz is many times slower; the same
-command on the device prints its own figures. If WFM is too heavy there, 0.96 MS/s cuts the chain's cost by about a
-third. Build flags: `-O3 -mcpu=cortex-a53` and relaxed float rules (no `-ffast-math`) so the FIR dot products vectorise.
+*Measured* with `sp01 --selftest` (synthetic IQ, no dongle):
+
+| Mode at 1.2 MS/s, with the spectrum | CardputerZero (Cortex-A53, 1 GHz) | Development PC (Ryzen 9 5950X) |
+|---|---|---|
+| WFM stereo + RDS | 44.6 % of one core | 4.0 % |
+| NFM / AM | 23.1 % / 23.4 % | 2.0 – 2.1 % |
+| USB / LSB / CW | 21.0 % / 21.0 % / 21.4 % | 2.0 – 2.1 % |
+
+The DSP thread fits on one of the four cores with room to spare; drawing, USB and audio run on others. With the real
+dongle and the screen running (WFM at 1.2 MS/s), the whole process took 57 % of one core in `ps`, and the CPU as a whole
+was 82 % idle. If a mode ever gets too heavy, 0.96 MS/s cuts the chain's cost by about a third. Build flags: `-O3 -mcpu=cortex-a53` and relaxed float rules (no `-ffast-math`) so the FIR dot products vectorise.
 
 ## 11. Parameters (`settings.h`, `~/.config/sp01/sp01.conf`)
 
@@ -212,15 +219,24 @@ and the scanner holding on a synthetic airband station.
 
 ## Check on hardware
 
-None of these are verified yet:
+Seen on the user's CardputerZero (2026-12-01, `sp01 --info` and `--selftest` over SSH, no dongle plugged in):
 
-1. The dongle on the USB-A port: enumeration through the GL852G hub, the 250 – 270 mA it draws (the port's limit is
-   not in M5Stack's docs), and the bias tee's extra 180 mA on top.
-2. The kernel's `dvb_usb_rtl28xxu` driver: blacklisted by the package and detached by librtlsdr; check `lsmod`.
-3. Permissions: the udev rule (MODE 0666) lets the launcher's user open the dongle.
-4. CPU load and audio continuity at 1.2 MS/s (`sp01 --selftest` prints the DSP load).
-5. The speaker / jack routing through `aplay` and the volume.
-6. The arrow keys: KEY_UP… from fn + F / X / Z / C, or plain F / X / Z / C (both work).
-7. Reception: FM stereo and RDS, airband AM, HF through the upconverter, ADS-B range.
-8. rtl_tcp with SDR++ / SDR# over the device's Wi-Fi (2.4 MS/s is ~4.8 MB/s: Wi-Fi may need 1.2 – 1.92 MS/s).
-9. Heat: the V4 and the CM0 together in a pocket device.
+- The `.deb` installs; the binary runs on Debian 13 (trixie).
+- The framebuffer is found: `/dev/fb0` 320 × 170, 16 bpp, red at bit 11, stride 640.
+- The keyboard is found, and so is the sound card: `aplay -D plughw:CARD=ES8389Audio,DEV=0` (not HDMI).
+- The DSP chains decode on the A53: stereo, RDS and the ADS-B reference messages. The load is in §10.
+
+Seen with the RTL-SDR Blog V4 plugged in (2026-12-01):
+
+- The dongle enumerates through the GL852G hub at high speed ("RTLSDRBlog Blog V4"), with no power errors in `dmesg`.
+- `dvb_usb_rtl28xxu` is not loaded (the package's blacklist), and the udev rule gives the device node mode 0666.
+- The app starts from the launcher's menu, streams, and plays through `aplay` on the ES8389. The process takes 57 % of
+  one core (§10).
+- The user tuned the radio on the device and confirmed it all works: "Tudo funcionando".
+
+Not verified yet:
+
+1. The bias tee: its extra 180 mA on top of the V4's 250 – 270 mA (the port's limit is not in M5Stack's docs).
+2. Reception beyond broadcast FM: airband AM, HF through the upconverter, ADS-B range.
+3. rtl_tcp with SDR++ / SDR# over the device's Wi-Fi (2.4 MS/s is ~4.8 MB/s: Wi-Fi may need 1.2 – 1.92 MS/s).
+4. Heat over a long session: the V4 and the CM0 together in a pocket device.
