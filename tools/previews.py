@@ -10,7 +10,7 @@ folder (one PPM per screen), then build:
     docs/img/screen-<name>.png     every screen, 2x, nearest neighbour
     docs/img/screens.png           all screens on one sheet
     docs/img/hero.png              a CardputerZero mock-up with the dongle, on a light background
-    cardputerzero/packaging/sp01_100.png   the launcher icon (transparent background)
+    cardputerzero/packaging/sp01_100.png   the launcher icon (alpha from its 4x drawings on black and on white)
 
 The pixels are exactly what the device shows: same code, same RGB565
 quantisation.
@@ -44,6 +44,24 @@ def build_and_run(tmp):
 
 def load(tmp, name):
     return Image.open(os.path.join(tmp, name + ".ppm")).convert("RGB")
+
+
+def icon_from(on_black, on_white, size=100):
+    """The icon from its drawings on black and on white (at a whole multiple of `size`): averaged down to `size`,
+    alpha from the difference between the two, colour from the drawing on black divided by the alpha. Edges and
+    45-degree cuts come out smooth, and the code knocked out of the band stays opaque (ET-01's et01 --previews)."""
+    b = on_black.resize((size, size), Image.BOX).load()
+    w = on_white.resize((size, size), Image.BOX).load()
+    out = Image.new("RGBA", (size, size))
+    o = out.load()
+    for y in range(size):
+        for x in range(size):
+            pb, pw = b[x, y], w[x, y]
+            a = 1.0 - sum(pw[c] - pb[c] for c in range(3)) / (3 * 255.0)
+            a = max(0.0, min(1.0, a))
+            rgb = tuple(int(max(0.0, min(255.0, pb[c] / a + 0.5))) if a > 0.004 else 0 for c in range(3))
+            o[x, y] = rgb + (int(a * 255 + 0.5),)
+    return out
 
 
 def big(img, k):
@@ -132,11 +150,8 @@ def main():
             shots.append(big(im, 2))
         sheet(shots, 3).save(os.path.join(OUT, "screens.png"), optimize=True)
         hero(load(tmp, "radio-fm")).save(os.path.join(OUT, "hero.png"), optimize=True)
-        # Launcher icon: the drawing's background colour becomes transparent
-        icon = load(tmp, "icon").convert("RGBA")
-        bg = icon.getpixel((0, 0))
-        data = icon.get_flattened_data() if hasattr(icon, "get_flattened_data") else icon.getdata()
-        icon.putdata([(r, g, b, 0) if (r, g, b, a) == bg else (r, g, b, a) for (r, g, b, a) in data])
+        # Launcher icon: alpha from the 4x drawings on black and on white
+        icon = icon_from(load(tmp, "icon-black"), load(tmp, "icon-white"))
         icon.save(os.path.join(ROOT, "cardputerzero", "packaging", "sp01_100.png"), optimize=True)
         big(icon, 2).save(os.path.join(OUT, "icon.png"), optimize=True)
     finally:

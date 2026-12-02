@@ -1103,15 +1103,16 @@ void drawApp(Canvas& cv, const AppState& st, const Waterfall& wf, bool blink){
     toastBox(cv, st);
 }
 
-void drawIcon(Canvas& cv){
-    cv.clear(pal::bezel);
+void drawIcon(Canvas& cv, Color background){
+    cv.clear(background);
     const float c = 14.0f;
     const Vec plate[6] = {V(4.0f + c, 4.0f), V(96.0f, 4.0f), V(96.0f, 96.0f - c), V(96.0f - c, 96.0f), V(4.0f, 96.0f),
                           V(4.0f, 4.0f + c)};
     cv.begin(pal::face);
     cv.poly(plate, 6);
     cv.end();
-    cv.begin(pal::grey);
+    // The tile's edge in the face's own shade, as on ET-01's and HM-01's icons: no light border around it
+    cv.begin(pal::dim);
     const Vec o[7] = {V(4.0f + c, 5.0f), V(95.0f, 5.0f), V(95.0f, 96.0f - c), V(96.0f - c, 95.0f), V(5.0f, 95.0f),
                       V(5.0f, 4.0f + c), V(4.0f + c, 5.0f)};
     cv.stroke(o, 7, 2.0f);

@@ -340,13 +340,18 @@ int main(int argc, char** argv){
         drawApp(cv, a.state(), a.waterfall(), true);
         savePpm(cv, "nodongle");
     }
-    // The launcher icon
+    // The launcher icon at 4x, on black and on white: previews.py takes the
+    // alpha from the difference and reduces it to 100 x 100 (as ET-01 does)
     {
-        std::vector<Color> ip(100 * 100);
-        std::vector<uint8_t> im(100 * 100, 0);
-        Canvas ic(ip.data(), im.data(), 100, 100);
-        drawIcon(ic);
-        savePpm(ic, "icon");
+        const int S = 4, N = 100 * S;
+        std::vector<Color> ip(static_cast<size_t>(N) * N);
+        std::vector<uint8_t> im(static_cast<size_t>(N) * N, 0);
+        for (int pass = 0; pass < 2; pass++){
+            Canvas ic(ip.data(), im.data(), N, N);
+            ic.setXform(Xform::rotate(0.0f, 0.0f, 0.0f, static_cast<float>(S)));
+            drawIcon(ic, pass ? rgb(255, 255, 255) : rgb(0, 0, 0));
+            savePpm(ic, pass ? "icon-white" : "icon-black");
+        }
     }
     return 0;
 }

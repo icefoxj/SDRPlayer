@@ -47,7 +47,7 @@ SDRPlayer, publico."
 
 This is an app, not a kit: no CAD, website page or cost workbook (HM-01 has none either). Ask before adding them.
 
-## Current phase: v0.1.0 released, running on the user's CardputerZero
+## Current phase: v0.1.1 released, running on the user's CardputerZero
 
 - 40 host tests pass (`core/test`), most closed loop on synthetic signals.
 - The arm64 `.deb` builds in WSL, and the arm64 binary passes `--selftest` under qemu-user.
@@ -65,6 +65,7 @@ This is an app, not a kit: no CAD, website page or cost workbook (HM-01 has none
   - `sp01 --selftest` (Cortex-A53 at 1 GHz, `ondemand` governor at its maximum): 44.6 % of one core for WFM stereo + RDS + spectrum at 1.2 MS/s, 21 – 23 % for the other modes. That is about 11 times the development PC's figure (Ryzen 9 5950X: 4.0 % and ~2 %).
   - The running app (WFM, 1.2 MS/s, all threads, `ps`): 57 % of one core. The CPU as a whole was 82 % idle, at 53.7 °C, not throttled.
 - **v0.1.0 released (2026-12-01):** tag `v0.1.0`; `release.yml` attaches the `.deb`.
+- **v0.1.1 released (2026-12-02):** the launcher icon without the light border, as ET-01 and HM-01 (tag `v0.1.1`).
 - Another RTL-SDR app is installed on the user's device: `rtl-sdr-receiver` 0.1.5 ("RTL SDR" in the menu, with Debian's `librtlsdr0` and its own `99-rtl-sdr-receiver.rules`). Only one program can open the dongle at a time.
 - The CardputerZero (from HM-01's notes, 2026-11-23):
   - It reaches the network over Wi-Fi only; installing is `dpkg -i` over SSH.

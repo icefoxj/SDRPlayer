@@ -15,7 +15,7 @@ Everything is drawn in the house mech livery.
 
 ![SP-01 on a CardputerZero with an RTL-SDR Blog V4 (drawn mock-up; the screen is the app's real frame)](docs/img/hero.png)
 
-> **Status: v0.1.0, running on a CardputerZero with an RTL-SDR Blog V4.**
+> **Status: v0.1.1, running on a CardputerZero with an RTL-SDR Blog V4.**
 > - 40 host tests pass. Most are closed loop: synthetic stations go through the real receiver.
 >   - FM stereo separation is above 25 dB.
 >   - RDS name and text are decoded.

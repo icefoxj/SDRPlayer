@@ -26,9 +26,10 @@ constexpr Color red    = rgb(255, 40, 40);
 // The whole frame. blink: a 2 Hz phase for cursors and indicators.
 void drawApp(Canvas& cv, const AppState& st, const Waterfall& wf, bool blink);
 
-// The launcher icon (100 x 100): the SP-01 mark on a transparent background
-// (drawn on bezel; tools/previews.py keys that colour out)
-void drawIcon(Canvas& cv);
+// The launcher icon (100 x 100 units): the SP-01 mark on `background`.
+// tools/preview.cpp draws it at 4x on black and on white, and
+// tools/previews.py takes the alpha from the difference (as ET-01 does)
+void drawIcon(Canvas& cv, Color background = pal::bezel);
 
 // The waterfall's colour for a level 0..255
 Color waterfallColor(uint8_t v);

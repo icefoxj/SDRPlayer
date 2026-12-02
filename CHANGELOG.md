@@ -5,6 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x until it has run
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+The launcher icon matches the other CardputerZero apps. The receiver is unchanged.
+
+### Changed
+
+- The launcher icon has no light border, like the other CardputerZero apps (ET-01, HM-01). Its alpha comes from the
+  icon drawn at 4× on black and on white, so the 45° cuts are smooth and `SP-01` in the band stays opaque (it was
+  keyed out with the background colour).
+
 ## [0.1.0] - 2026-12-01
 
 The first release. It was seen working on an M5Stack CardputerZero with an RTL-SDR Blog V4:
@@ -42,5 +52,6 @@ DSP load measured on the device: 45 % of one core for FM stereo + RDS at 1.2 MS/
   (DSP chain and its CPU load).
 - 40 host tests, closed loop on synthetic signals. Screen previews rendered by the app's own code.
 
-[Unreleased]: https://github.com/icefoxj/SDRPlayer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/icefoxj/SDRPlayer/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/icefoxj/SDRPlayer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/icefoxj/SDRPlayer/releases/tag/v0.1.0
